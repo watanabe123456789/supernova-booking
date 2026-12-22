@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ご予約｜THEパーソナルトレーニング新潟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="shop-name">THEパーソナルトレーニング新潟</div>
+  <div class="page-title">ご予約</div>
+</header>
+
+<main id="app">
+  <!-- ステップ1: メニュー選択 -->
+  <section id="step-menu" class="step">
+    <h2>メニューを選んでください</h2>
+
+    <h3>パーソナル</h3>
+    <div class="menu-list" data-group="personal"></div>
+
+    <h3>初回体験</h3>
+    <div class="menu-list" data-group="trial-personal"></div>
+    <p class="note">パーソナルトレーニングを初めて受ける方向けです。</p>
+
+    <h3>クラス</h3>
+    <div class="menu-list" data-group="class"></div>
+
+    <h3>クラス初回体験</h3>
+    <div class="menu-list" data-group="trial-class"></div>
+    <p class="note">初めての方は今、体験 <strong>3,300円</strong> で受けられます。こちらでご予約ください。<br>
+    体験の方も通常の方も、同じクラスの枠をご予約いただく形になります。</p>
+  </section>
+
+  <!-- ステップ2: 日付・時間選択 -->
+  <section id="step-slot" class="step hidden">
+    <button class="back" data-back="menu">← メニューを選び直す</button>
+    <h2 id="slot-title"></h2>
+    <p class="note">ご予約は開始の24時間前まで受け付けています。</p>
+    <div id="date-list" class="date-list"></div>
+    <div id="time-list" class="time-list"></div>
+    <p id="slot-loading" class="note hidden">読み込み中です…</p>
+    <p id="slot-empty" class="note hidden">この先60日以内に、ご予約いただける枠がありません。</p>
+  </section>
+
+  <!-- ステップ3: お客様情報 -->
+  <section id="step-form" class="step hidden">
+    <button class="back" data-back="slot">← 日時を選び直す</button>
+    <h2>お客様情報</h2>
+    <p id="form-summary" class="summary"></p>
+    <form id="book-form">
+      <label>お名前 <span class="req">必須</span>
+        <input type="text" name="name" required autocomplete="name">
+      </label>
+      <label>メールアドレス <span class="req">必須</span>
+        <input type="email" name="email" required autocomplete="email">
+        <span class="note">予約完了メールをお送りします。</span>
+      </label>
+      <label>電話番号
+        <input type="tel" name="phone" autocomplete="tel">
+      </label>
+      <label>備考
+        <textarea name="note" rows="3"></textarea>
+      </label>
+      <p id="form-error" class="error hidden"></p>
+      <button type="submit" id="submit-btn" class="primary">この内容で予約する</button>
+    </form>
+  </section>
+
+  <!-- ステップ4: 完了 -->
+  <section id="step-done" class="step hidden">
+    <h2>ご予約が完了しました</h2>
+    <p id="done-summary" class="summary"></p>
+    <p>予約完了メールをお送りしました。<br>
+    キャンセル・変更は、メール内のリンクからお手続きください。</p>
+  </section>
+
+  <!-- キャンセル画面（メールリンク ?token=... で表示） -->
+  <section id="step-cancel" class="step hidden">
+    <h2>ご予約のキャンセル</h2>
+    <p id="cancel-loading" class="note">予約内容を確認しています…</p>
+    <div id="cancel-body" class="hidden">
+      <p id="cancel-summary" class="summary"></p>
+      <p id="cancel-late-note" class="error hidden">開始24時間前を過ぎているため、このキャンセルは1回分消化の扱いとなります。</p>
+      <p id="cancel-done-note" class="hidden">このご予約はすでにキャンセル済みです。</p>
+      <button id="cancel-btn" class="primary danger">この予約をキャンセルする</button>
+      <p id="cancel-result" class="hidden"></p>
+      <p class="note">日時を変更したい場合は、キャンセルのうえで再度ご予約ください。</p>
+    </div>
+  </section>
+
+  <p id="fatal-error" class="error hidden">読み込みに失敗しました。時間をおいて再度お試しください。</p>
+</main>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
