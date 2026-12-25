@@ -38,9 +38,27 @@
     <button class="back" data-back="menu">← メニューを選び直す</button>
     <h2 id="slot-title"></h2>
     <p class="note">ご予約は開始の24時間前まで受け付けています。</p>
-    <div id="date-list" class="date-list"></div>
-    <div id="time-list" class="time-list"></div>
     <p id="slot-loading" class="note hidden">読み込み中です…</p>
+
+    <div class="cal hidden" id="calendar">
+      <div class="cal-head">
+        <button type="button" class="cal-nav" id="cal-prev" aria-label="前の月">‹</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button type="button" class="cal-nav" id="cal-next" aria-label="次の月">›</button>
+      </div>
+      <div class="cal-week">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <p class="note cal-legend">○：予約できます　×：予約できません</p>
+    </div>
+
+    <div class="time-panel hidden" id="time-panel">
+      <h3 class="time-title" id="time-title">日付を選んでください</h3>
+      <div id="time-list" class="time-list"></div>
+      <p id="time-empty" class="note hidden">この日はご予約いただける時間がありません。別の日をお選びください。</p>
+    </div>
+
     <p id="slot-empty" class="note hidden">この先60日以内に、ご予約いただける枠がありません。</p>
   </section>
 

@@ -8,7 +8,10 @@
  */
 
 const API_URL = window.BOOKING_CONFIG.API_URL;
-const state = { menu: null, slots: [], date: null, slot: null };
+const state = {
+  menu: null, slots: [], byDate: new Map(), date: null, slot: null,
+  rangeFrom: null, rangeTo: null, viewYear: null, viewMonth: null
+};
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -67,63 +70,149 @@ async function loadMenus() {
   }
 }
 
-/* ---------- 日時選択 ---------- */
+/* ---------- 日時選択（カレンダー形式） ---------- */
+
+function dateStr(y, m, d) {
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
 
 async function selectMenu(menu) {
   state.menu = menu;
   state.date = null;
   state.slot = null;
   $('#slot-title').textContent = menu.label;
-  $('#date-list').innerHTML = '';
   $('#time-list').innerHTML = '';
+  $('#time-title').textContent = '日付を選んでください';
+  $('#time-empty').classList.add('hidden');
   $('#slot-empty').classList.add('hidden');
+  $('#calendar').classList.add('hidden');
+  $('#time-panel').classList.add('hidden');
   $('#slot-loading').classList.remove('hidden');
   showStep('step-slot');
 
   const today = new Date();
-  const fmt = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  const fmt = (dt) => dateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
   const from = fmt(today);
   const to = fmt(new Date(today.getTime() + 60 * 86400000));
+  state.rangeFrom = from;
+  state.rangeTo = to;
   const data = await apiGet({ action: 'availability', menuId: menu.id, from, to });
   $('#slot-loading').classList.add('hidden');
   if (!data.ok) { $('#fatal-error').classList.remove('hidden'); return; }
   state.slots = data.slots;
 
-  const byDate = new Map();
+  state.byDate = new Map();
   for (const s of data.slots) {
-    if (!byDate.has(s.date)) byDate.set(s.date, []);
-    byDate.get(s.date).push(s);
+    if (!state.byDate.has(s.date)) state.byDate.set(s.date, []);
+    state.byDate.get(s.date).push(s);
   }
-  let anyAvailableDate = false;
-  for (const [date, slots] of byDate) {
-    const has = slots.some((s) => s.available);
-    const btn = document.createElement('button');
-    btn.className = 'date-btn';
-    btn.textContent = formatDateLabel(date);
-    btn.disabled = !has;
-    if (has) {
-      anyAvailableDate = true;
-      btn.addEventListener('click', () => selectDate(date, btn));
-    }
-    $('#date-list').appendChild(btn);
+  $('#calendar').classList.remove('hidden');
+  $('#time-panel').classList.remove('hidden');
+
+  // 開いた月は「最初に予約できる日」のある月にし、その日を自動で選んで時間まで表示する
+  const firstAvailable = data.slots.find((s) => s.available);
+  state.viewYear = today.getFullYear();
+  state.viewMonth = today.getMonth() + 1;
+  if (firstAvailable) {
+    const parts = firstAvailable.date.split('-').map(Number);
+    state.viewYear = parts[0];
+    state.viewMonth = parts[1];
   }
-  if (!anyAvailableDate) $('#slot-empty').classList.remove('hidden');
+  renderCalendar();
+  if (firstAvailable) {
+    selectDate(firstAvailable.date, false);
+  } else {
+    $('#slot-empty').classList.remove('hidden');
+  }
 }
 
-function selectDate(date, btnEl) {
+function shiftMonth(delta) {
+  let y = state.viewYear;
+  let m = state.viewMonth + delta;
+  if (m < 1) { m = 12; y -= 1; }
+  if (m > 12) { m = 1; y += 1; }
+  state.viewYear = y;
+  state.viewMonth = m;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const y = state.viewYear;
+  const m = state.viewMonth;
+  $('#cal-title').textContent = y + '年' + m + '月';
+
+  const curKey = y + '-' + String(m).padStart(2, '0');
+  $('#cal-prev').disabled = curKey <= state.rangeFrom.slice(0, 7);
+  $('#cal-next').disabled = curKey >= state.rangeTo.slice(0, 7);
+
+  const grid = $('#cal-grid');
+  grid.innerHTML = '';
+  const firstDow = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'cal-cell blank';
+    grid.appendChild(blank);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = dateStr(y, m, d);
+    const inRange = ds >= state.rangeFrom && ds <= state.rangeTo;
+    const slots = state.byDate.get(ds) || [];
+    const anyAvailable = slots.some((s) => s.available);
+
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal-cell';
+    const num = document.createElement('span');
+    num.className = 'cal-day';
+    num.textContent = d;
+    cell.appendChild(num);
+    const mark = document.createElement('span');
+    mark.className = 'cal-mark';
+    if (inRange) {
+      mark.textContent = anyAvailable ? '○' : '×';
+      mark.classList.add(anyAvailable ? 'ok' : 'ng');
+    }
+    cell.appendChild(mark);
+
+    if (ds === state.rangeFrom) cell.classList.add('today');
+    if (ds === state.date) cell.classList.add('selected');
+    if (!inRange || !anyAvailable) {
+      cell.disabled = true;
+      cell.classList.add('disabled');
+    } else {
+      cell.addEventListener('click', () => selectDate(ds, true));
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function selectDate(date, scroll) {
   state.date = date;
   state.slot = null;
-  document.querySelectorAll('.date-btn').forEach((b) => b.classList.remove('selected'));
-  btnEl.classList.add('selected');
+  renderCalendar();
+  $('#time-title').textContent = formatDateLabel(date);
   const list = $('#time-list');
   list.innerHTML = '';
-  for (const s of state.slots.filter((x) => x.date === date)) {
+  const slots = state.slots.filter((x) => x.date === date);
+  let anyAvailable = false;
+  for (const s of slots) {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'time-btn';
     b.textContent = s.time + '〜' + s.endTime;
     b.disabled = !s.available;
-    if (s.available) b.addEventListener('click', () => selectSlot(s));
+    if (s.available) {
+      anyAvailable = true;
+      b.addEventListener('click', () => selectSlot(s));
+    }
     list.appendChild(b);
+  }
+  $('#time-empty').classList.toggle('hidden', anyAvailable || slots.length === 0);
+  if (scroll) {
+    // 選んだ日の時間が画面内に見えるよう、時間パネルの見出しまで最小限スクロールする
+    $('#time-title').scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -216,6 +305,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('[data-back]').forEach((b) => {
     b.addEventListener('click', () => showStep(b.dataset.back === 'menu' ? 'step-menu' : 'step-slot'));
   });
+  $('#cal-prev').addEventListener('click', () => shiftMonth(-1));
+  $('#cal-next').addEventListener('click', () => shiftMonth(1));
   $('#book-form').addEventListener('submit', submitBooking);
 
   const token = new URLSearchParams(location.search).get('token');
