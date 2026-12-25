@@ -231,6 +231,7 @@ async function submitBooking(ev) {
   const err = $('#form-error');
   btn.disabled = true;
   err.classList.add('hidden');
+  $('#submit-overlay').classList.remove('hidden');
   try {
     const data = await apiPost({
       action: 'book',
@@ -243,6 +244,7 @@ async function submitBooking(ev) {
       note: fd.get('note') || ''
     });
     if (!data.ok) {
+      $('#submit-overlay').classList.add('hidden');
       err.textContent = data.error === 'NOT_AVAILABLE'
         ? '申し訳ありません。この枠はご予約いただけなくなりました。別の日時をお選びください。'
         : '入力内容をご確認ください。';
@@ -253,8 +255,11 @@ async function submitBooking(ev) {
     $('#done-summary').textContent =
       data.booking.menuLabel + '｜' +
       formatDateLabel(data.booking.date) + ' ' + data.booking.startTime + '〜' + data.booking.endTime;
+    $('#submit-overlay').classList.add('hidden');
+    btn.disabled = false;
     showStep('step-done');
   } catch (e) {
+    $('#submit-overlay').classList.add('hidden');
     err.textContent = '送信に失敗しました。時間をおいて再度お試しください。';
     err.classList.remove('hidden');
     btn.disabled = false;

@@ -92,6 +92,7 @@
     <p id="done-summary" class="summary"></p>
     <p>予約完了メールをお送りしました。<br>
     キャンセル・変更は、メール内のリンクからお手続きください。</p>
+    <button type="button" class="primary" data-back="menu">メニュー選択に戻る</button>
   </section>
 
   <!-- キャンセル画面（メールリンク ?token=... で表示） -->
@@ -110,6 +111,14 @@
 
   <p id="fatal-error" class="error hidden">読み込みに失敗しました。時間をおいて再度お試しください。</p>
 </main>
+
+<div id="submit-overlay" class="overlay hidden" role="status" aria-live="polite">
+  <div class="overlay-box">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="overlay-text">読み込み中です</p>
+    <p class="overlay-note">そのままお待ちください。</p>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
