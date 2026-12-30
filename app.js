@@ -64,7 +64,7 @@ async function loadMenus() {
     if (!list) continue;
     const btn = document.createElement('button');
     btn.className = 'menu-btn';
-    btn.textContent = menu.label + (menu.price ? '（' + menu.price.toLocaleString() + '円）' : '');
+      btn.textContent = menu.label;
     btn.addEventListener('click', () => selectMenu(menu));
     list.appendChild(btn);
   }
